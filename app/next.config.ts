@@ -37,21 +37,28 @@ const nextConfig: NextConfig = {
   poweredByHeader: false, // don't tell visitors (or attackers) which software runs the site
 
   async redirects() {
-    return SHOPIFY_REDIRECTS.map(([source, destination]) => ({ source, destination, permanent: true }));
+    return [
+      // www.fattofitwithz.com -> fattofitwithz.com (one address for visitors and Google)
+      { source: "/:path*", has: [{ type: "host" as const, value: "www.fattofitwithz.com" }], destination: "https://fattofitwithz.com/:path*", permanent: true },
+      ...SHOPIFY_REDIRECTS.map(([source, destination]) => ({ source, destination, permanent: true })),
+    ];
   },
 
-  // Security headers for every response. (HTTPS-only "Strict-Transport-Security" is added by Netlify.)
+  // Security headers for every response.
   async headers() {
     return [
       {
         source: "/:path*",
         headers: [
+          // Browsers always use https for this site (Netlify used to add this; Hostinger doesn't).
+          // No includeSubDomains: the email subdomains are not ours to force onto https.
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
           // Only the parts of a content policy that can't break the site: no embedding in other sites,
-          // no plugins, no <base> tricks. (HTTPS itself is enforced by Netlify's Strict-Transport-Security.)
+          // no plugins, no <base> tricks. (HTTPS itself is enforced by the Strict-Transport-Security header above.)
           { key: "Content-Security-Policy", value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'" },
         ],
       },
@@ -74,7 +81,7 @@ const nextConfig: NextConfig = {
     webpackMemoryOptimizations: true,
     cpus: 1, // prepare pages one at a time instead of many in parallel
     // "Replace photo" in admin > Site photos sends the picture through a server action (default limit 1 MB).
-    // Photos are shrunk in the browser first; Netlify's own limit is about 6 MB.
+    // Photos are shrunk in the browser first.
     serverActions: { bodySizeLimit: "5mb" },
     // The site has two root layouts (website + admin panel), so unknown URLs use
     // src/app/global-not-found.tsx instead of a layout-based 404.

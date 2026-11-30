@@ -41,9 +41,15 @@ import type {
  * Wraps a database query so that:
  * - across visits, the result is kept in Next.js' cache (tagged CONTENT_CACHE_TAG),
  * - within one page render, repeated calls share one result (React cache).
+ *
+ * Kept for at most 60 seconds: Hostinger runs more than one copy of the site, and an admin save
+ * only refreshes the copy that handled it (revalidateTag is per copy). The other copies pick up the
+ * change within a minute. (It was 1 hour on Netlify, where the platform refreshed every copy.)
  */
+const CONTENT_MAX_AGE_SECONDS = 60;
+
 function cachedContent<T>(name: string, query: () => Promise<T>): () => Promise<T> {
-  return cache(unstable_cache(query, ["content", name], { tags: [CONTENT_CACHE_TAG], revalidate: 3600 }));
+  return cache(unstable_cache(query, ["content", name], { tags: [CONTENT_CACHE_TAG], revalidate: CONTENT_MAX_AGE_SECONDS }));
 }
 
 // ---------- small helpers ----------

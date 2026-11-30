@@ -26,13 +26,17 @@ export default async function EbookPage() {
   const memberPrice = await memberHasProgram(member?.id);
   if (!ebooks.length) notFound();
   const many = ebooks.length > 1;
+  // Each cover's width (% of the row) so n covers, overlapping by 28% of a cover, fill the row exactly.
+  const coverWidth = 100 / (ebooks.length * 0.72 + 0.28);
+  const coverOverlap = coverWidth * 0.28;
 
   return (
     <RegionProvider regions={regions} table={table} rates={rates}>
       {/* Top: the covers + the buy box */}
       <section className="section bg-gradient-to-b from-blush to-bg">
         <div className="container-site grid items-center gap-10 md:grid-cols-[0.9fr_1.1fr]">
-          <div className="relative isolate flex justify-center">
+          {/* Covers fanned out side by side; sized from how many e-books there are, so they always fit (1 to 6+). */}
+          <div className="relative isolate mx-auto flex w-full max-w-[560px] justify-center">
             <div aria-hidden="true" className="absolute inset-[10%] -z-10 rounded-full bg-brand/30 blur-3xl" />
             {ebooks.map((ebook, i) =>
               ebook.cover ? (
@@ -45,8 +49,9 @@ export default async function EbookPage() {
                   sizes="(min-width: 768px) 300px, 44vw"
                   loading="eager"
                   fetchPriority={i === 0 ? "high" : "auto"}
-                  className={`float-soft rounded-xl shadow-[0_30px_60px_-24px_rgba(43,26,36,0.55)] ${
-                    many ? `w-[min(42vw,260px)] ${i === 0 ? "-rotate-3" : "-ml-10 mt-10 rotate-3"}` : "w-[min(52vw,360px)]"
+                  style={many ? { width: `${coverWidth}%`, marginLeft: i === 0 ? 0 : `-${coverOverlap}%` } : undefined}
+                  className={`float-soft h-auto max-w-[260px] rounded-xl shadow-[0_30px_60px_-24px_rgba(43,26,36,0.55)] ${
+                    many ? (i % 2 === 0 ? "-rotate-3" : "mt-8 rotate-3") : "w-[min(52vw,360px)] max-w-none"
                   }`}
                 />
               ) : null,
@@ -64,7 +69,7 @@ export default async function EbookPage() {
               )}
             </h1>
             <p className="lead mt-4 whitespace-pre-line">
-              {many ? "Measured portions and calories on every recipe, made for desi kitchens. Get one or both." : ebooks[0].description}
+              {many ? `Measured portions and calories on every recipe, made for desi kitchens. Get one or ${ebooks.length === 2 ? "both" : `all ${ebooks.length}`}.` : ebooks[0].description}
             </p>
             <EbookBuy paymentMode={mode} memberPrice={memberPrice} ebooks={ebooks.map(({ slug, title, cover }) => ({ slug, title, cover }))} />
           </div>

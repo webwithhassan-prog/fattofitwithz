@@ -169,8 +169,12 @@ export async function getClientIssues(memberId: number) {
   return docs.map((d) => ({ id: d.id, topic: d.topic, message: d.message, status: d.status, reply: d.reply ?? "", createdAt: d.createdAt }));
 }
 
-/** Her daily check-ins of the last `days` days (newest first), for the dashboard home's 7-day strip. */
-export async function getRecentDailyLogs(memberId: number, days = 8): Promise<DailyLogEntry[]> {
+/**
+ * Her most recent daily check-ins (newest first), for the dashboard home: the 7-day strip and the streak.
+ * 60 rows so a long streak is counted correctly (the card shows "60+" beyond that).
+ */
+export const STREAK_LOOKBACK = 60;
+export async function getRecentDailyLogs(memberId: number, days = STREAK_LOOKBACK): Promise<DailyLogEntry[]> {
   const payload = await getPayloadClient();
   const { docs } = await payload.find({ collection: "daily-logs", where: { member: { equals: memberId } }, sort: "-date", limit: days, depth: 0 });
   return docs.map((d) => ({

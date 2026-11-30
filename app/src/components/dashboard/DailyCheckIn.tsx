@@ -78,7 +78,7 @@ export function DailyCheckIn({ logs }: Props) {
           ) : status.saved ? (
             <span className="inline-flex items-center gap-1"><Check className="h-4 w-4 text-brand-dark" /> Saved</span>
           ) : streak > 1 ? (
-            <span className="inline-flex items-center gap-1"><Flame className="h-4 w-4 text-brand-dark" /> {streak}-day streak</span>
+            <span className="inline-flex items-center gap-1"><Flame className="h-4 w-4 text-brand-dark" /> {streak >= 60 ? "60+" : streak}-day streak</span>
           ) : (
             "Tap to log your day"
           )}
