@@ -65,7 +65,14 @@ const nextConfig: NextConfig = {
     localPatterns: [{ pathname: "/images/**" }, { pathname: "/api/media/file/**" }],
   },
 
+  // Build settings for small servers (Hostinger shared hosting stopped a normal build after 16 min for lack of
+  // memory): types are already checked on the developer PC before every push (npx tsc), so the server skips it.
+  typescript: { ignoreBuildErrors: true },
+
   experimental: {
+    // Lower memory use during the build (package.json builds with webpack: "next build --webpack").
+    webpackMemoryOptimizations: true,
+    cpus: 1, // prepare pages one at a time instead of many in parallel
     // "Replace photo" in admin > Site photos sends the picture through a server action (default limit 1 MB).
     // Photos are shrunk in the browser first; Netlify's own limit is about 6 MB.
     serverActions: { bodySizeLimit: "5mb" },
