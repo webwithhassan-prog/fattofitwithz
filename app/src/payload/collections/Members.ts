@@ -4,7 +4,7 @@
  *
  * Opening a member shows everything about her in one place (tabs):
  *   Overview     name, email, WhatsApp number, private coach notes
- *   Forms        her first day form and follow-up forms
+ *   Forms        her wellness profile, follow-up forms and daily check-ins
  *   Membership   her memberships and orders
  *   Login        password status, lock, and the devices she is logged in on
  *
@@ -31,7 +31,7 @@ export const Members: CollectionConfig = {
     // because those rows require a client). Orders are KEPT as payment records (they keep her email).
     beforeDelete: [
       async ({ id, req }) => {
-        for (const collection of ["first-day-forms", "follow-up-forms", "memberships", "member-sessions", "password-resets", "client-issues", "announcements"] as const) {
+        for (const collection of ["first-day-forms", "follow-up-forms", "daily-logs", "memberships", "member-sessions", "password-resets", "client-issues", "announcements"] as const) {
           await req.payload.delete({ collection, where: { member: { equals: id } }, req });
         }
       },
@@ -93,6 +93,17 @@ export const Members: CollectionConfig = {
               label: "Follow-up forms",
               defaultSort: "-createdAt",
               admin: { defaultColumns: ["title", "mood", "reviewed", "createdAt"], allowCreate: false },
+            },
+            {
+              // Water / sleep / workout she taps on her dashboard home each day (src/components/dashboard/DailyCheckIn.tsx)
+              name: "dailyLogs",
+              type: "join",
+              collection: "daily-logs",
+              on: "member",
+              label: "Daily check-ins",
+              defaultSort: "-date",
+              defaultLimit: 14,
+              admin: { defaultColumns: ["date", "waterGlasses", "sleepQuality", "workoutDone"], allowCreate: false },
             },
             {
               // Saved by the "Done" badges in her Recorded library (setWorkoutDone in app/(frontend)/dashboard/library/actions.ts)

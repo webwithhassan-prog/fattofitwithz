@@ -1,5 +1,6 @@
 /**
- * Homepage sections, one tab each: hero banners, founder messages (12 photos) and the goal picker.
+ * Homepage sections, one tab each: hero banners, founder messages (hidden) and the goal picker.
+ * The video slider has its own page: admin > Website > Homepage videos (HomeVideos.ts).
  * (The homepage FAQ questions are in FAQs, with "Show on: Homepage".)
  */
 import type { GlobalConfig } from "payload";
@@ -31,7 +32,7 @@ export const Homepage: GlobalConfig = {
   slug: "homepage",
   label: "Homepage text",
   admin: { group: "Website",
-    description: "The big banners at the top, Zaineb's messages, and the goal picker." },
+    description: "The big banners at the top and the goal picker. Videos: Website > Homepage videos." },
   hooks: { afterChange: [revalidateGlobalAfterChange] },
   fields: [
     {

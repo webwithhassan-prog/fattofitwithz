@@ -48,6 +48,28 @@ export const Users = (p: IconProps) => <Svg {...p}><circle cx="9" cy="8" r="3.5"
 export const TrendingDown = (p: IconProps) => <Svg {...p}><path d="M3 7l6 6 4-4 8 8" /><path d="M15 17h6v-6" /></Svg>;
 export const Headset = (p: IconProps) => <Svg {...p}><path d="M4 14v-2a8 8 0 0 1 16 0v2" /><rect x="3" y="14" width="4" height="6" rx="1.5" /><rect x="17" y="14" width="4" height="6" rx="1.5" /><path d="M19 20a3 3 0 0 1-3 2h-3" /></Svg>;
 export const Star = (p: IconProps) => <Svg {...p}><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" /></Svg>;
+/** Solid star for ratings (gold with text-gold). */
+export const StarFilled = (p: IconProps) => <Svg {...p}><path fill="currentColor" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" /></Svg>;
+export const Flame = (p: IconProps) => <Svg {...p}><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1.2-3.8 2.5-5 .3 1.6 1 2.6 2 3 0-3 .2-5.5.5-8z" /></Svg>;
+// Mood faces for the follow-up form (great > good > okay > tired > low)
+const Face = ({ mouth, eyes = "dots", ...p }: IconProps & { mouth: string; eyes?: "dots" | "closed" }) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="9" />
+    {eyes === "dots" ? (
+      <>
+        <path d="M9 9.5h.01M15 9.5h.01" strokeWidth={3} />
+      </>
+    ) : (
+      <path d="M7.5 10l2-1M16.5 10l-2-1" />
+    )}
+    <path d={mouth} />
+  </Svg>
+);
+export const FaceGreat = (p: IconProps) => <Face {...p} mouth="M7.5 13.5c1 2.6 2.6 3.8 4.5 3.8s3.5-1.2 4.5-3.8z" />;
+export const FaceGood = (p: IconProps) => <Face {...p} mouth="M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2" />;
+export const FaceOkay = (p: IconProps) => <Face {...p} mouth="M9 15.5h6" />;
+export const FaceTired = (p: IconProps) => <Face {...p} eyes="closed" mouth="M9.5 16.5c.7-.9 1.5-1.3 2.5-1.3s1.8.4 2.5 1.3" />;
+export const FaceLow = (p: IconProps) => <Face {...p} mouth="M8.5 17c1-1.3 2.2-2 3.5-2s2.5.7 3.5 2" />;
 export const Target = (p: IconProps) => <Svg {...p}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></Svg>;
 export const Utensils = (p: IconProps) => <Svg {...p}><path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v6M9 3v6M17 3c-2 2-2 6 0 8v10" /></Svg>;
 export const Message = (p: IconProps) => <Svg {...p}><path d="M4 5h16v11H9l-5 4z" /><path d="M8 9.5h8M8 12.5h5" /></Svg>;

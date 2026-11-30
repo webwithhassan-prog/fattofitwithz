@@ -2,7 +2,7 @@
  * HOMEPAGE - approved Blossom design (docs/13-approved-design-decisions.md).
  * Sections, top to bottom:
  *   Hero carousel -> Trust strip -> Programs carousel -> Recommended carousel ->
- *   How it works -> Before/after -> Highlight cards -> FAQ
+ *   How it works -> Before/after -> Videos ("Watch & learn") -> Highlight cards -> FAQ
  *   (The founder photo slider was removed on 2026-11-24 at the client's request.)
  */
 import Link from "next/link";
@@ -12,6 +12,8 @@ import { StepsSection } from "@/components/home/StepsSection";
 import { WeightChange } from "@/components/home/WeightChange";
 import { BeforeAfter } from "@/components/home/BeforeAfter";
 import { HighlightBadges } from "@/components/home/HighlightBadges";
+import { VideoSection } from "@/components/home/VideoSection";
+import { Stars } from "@/components/ui/Stars";
 import { FaqList } from "@/components/home/FaqList";
 import { ProgramsCarousel } from "@/components/programs/ProgramsCarousel";
 import { RecommendedCarousel } from "@/components/programs/RecommendedCarousel";
@@ -23,6 +25,8 @@ import {
   getFaqs,
   getGoals,
   getHeroBanners,
+  getHomeVideos,
+  getSettings,
   getHomeFaqs,
   getPagePhotos,
   getExchangeRates,
@@ -40,7 +44,7 @@ export const metadata = buildMetadata({
 });
 
 export default async function HomePage() {
-  const [hero, homeFaqs, allFaqs, programs, goals, regions, table, whatsappHref, pagePhotos, rates] = await Promise.all([
+  const [hero, homeFaqs, allFaqs, programs, goals, regions, table, whatsappHref, pagePhotos, rates, videos, settings] = await Promise.all([
     getHeroBanners(),
     getHomeFaqs(),
     getFaqs(),
@@ -51,6 +55,8 @@ export default async function HomePage() {
     whatsappLink(),
     getPagePhotos(),
     getExchangeRates(),
+    getHomeVideos(),
+    getSettings(),
   ]);
 
   return (
@@ -102,8 +108,8 @@ export default async function HomePage() {
               Drag the handle to compare. Every story on our testimonials page comes with the result and the program used.
             </p>
             <WeightChange beforeKg={pagePhotos.beforeKg} afterKg={pagePhotos.afterKg} className="mt-5 text-[26px]" />
-            <p className="tracking-[3px] text-gold" aria-label="Rated 5 out of 5">
-              ★★★★★
+            <p>
+              <Stars size="h-[18px] w-[18px]" />
             </p>
             <p className="mt-2 text-xs text-muted">Individual results vary.</p>
             <Link href="/testimonials" className="btn btn-ghost mt-5">
@@ -112,6 +118,8 @@ export default async function HomePage() {
           </Reveal>
         </div>
       </section>
+
+      <VideoSection videos={videos} channelHref={settings.social.youtube || undefined} />
 
       <HighlightBadges />
 

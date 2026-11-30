@@ -2,13 +2,15 @@
  * /dashboard - member home, built to be quick on a phone:
  *   1. "Your next step": ONE clear thing to do now (pay, fill in her profile, today's workout...)
  *   2. her program with a progress bar (day X of Y)
- *   3. messages from the coach
- *   4. big shortcut tiles: profile, follow-up, workouts, e-books, coach, help
+ *   3. today's check-in: water, sleep, workout + her last 7 days (components/dashboard/DailyCheckIn.tsx)
+ *   4. messages from the coach
+ *   5. big shortcut tiles: profile, follow-up, workouts, e-books, coach, help
  * Diet plans and day-to-day coaching happen on WhatsApp.
  */
 import Image from "next/image";
 import Link from "next/link";
-import { getClientMessages, getDashboardData } from "@/lib/members.server";
+import { getClientMessages, getDashboardData, getRecentDailyLogs } from "@/lib/members.server";
+import { DailyCheckIn } from "@/components/dashboard/DailyCheckIn";
 import { getEbooks, whatsappLink } from "@/lib/content";
 import { AlertCircle, ArrowRight, Check, Clipboard, Lock, Megaphone, Pause, PlayCircle, Sparkle, WhatsAppIcon } from "@/components/ui/Icons";
 import { formatDate } from "@/lib/dates";
@@ -64,7 +66,10 @@ export default async function DashboardHome() {
     getEbooks(),
     whatsappLink("Hi coach! I have a question."),
   ]);
-  const messages = await getClientMessages(member.id); // admin > Reminders & announcements
+  const [messages, dailyLogs] = await Promise.all([
+    getClientMessages(member.id), // admin > Reminders & announcements
+    program?.active ? getRecentDailyLogs(member.id) : Promise.resolve([]),
+  ]);
   const paused = program?.paused ?? false;
   const active = program?.active ?? false;
   const lock = active ? null : paused ? "paused" : "join";
@@ -138,6 +143,8 @@ export default async function DashboardHome() {
           </p>
         </section>
       ) : null}
+
+      {active ? <DailyCheckIn logs={dailyLogs} /> : null}
 
       {needsPassword ? (
         <form action={createMyPasswordAction} className="card flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">

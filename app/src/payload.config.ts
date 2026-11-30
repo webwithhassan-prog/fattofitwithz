@@ -27,6 +27,7 @@ import { Members } from "./payload/collections/Members";
 import { Memberships } from "./payload/collections/Memberships";
 import { FirstDayForms } from "./payload/collections/FirstDayForms";
 import { FollowUpForms } from "./payload/collections/FollowUpForms";
+import { DailyLogs } from "./payload/collections/DailyLogs";
 import { Orders } from "./payload/collections/Orders";
 import { ContactMessages } from "./payload/collections/ContactMessages";
 import { Subscribers } from "./payload/collections/Subscribers";
@@ -38,6 +39,7 @@ import { ClientIssues } from "./payload/collections/ClientIssues";
 import { SiteSettings } from "./payload/globals/SiteSettings";
 import { Pricing } from "./payload/globals/Pricing";
 import { Homepage } from "./payload/globals/Homepage";
+import { HomeVideos } from "./payload/globals/HomeVideos";
 import { PagePhotos } from "./payload/globals/PagePhotos";
 import { Payments } from "./payload/globals/Payments";
 
@@ -81,7 +83,7 @@ export default buildConfig({
   //   (top shortcuts: Overview, Payments to confirm, Diet plans to send, Site photos - payload/admin/NavLinks.tsx)
   //   Clients:             Clients, Wellness profiles, Follow-up forms, Orders & payments, Client issues, Website messages
   //   Messages to clients: Reminders & announcements
-  //   Website:             Programs, E-books, Transformations, FAQs, Workout recordings, Homepage text
+  //   Website:             Programs, E-books, Transformations, FAQs, Workout recordings, Homepage text, Homepage videos
   //   Settings:            Photo library, Legal pages, Newsletter sign-ups, Admin logins,
   //                        Payment details, E-book prices, Contact info & menus
   // Hidden (group: false), used through other pages: Memberships (inside each client), logins, password links,
@@ -105,11 +107,12 @@ export default buildConfig({
     Users,
     // Hidden from the menu
     Memberships,
+    DailyLogs,
     MemberSessions,
     PasswordResets,
     SiteStats,
   ].map(hideApiTab),
-  globals: [Homepage, Payments, Pricing, SiteSettings, PagePhotos].map(hideApiTab),
+  globals: [Homepage, HomeVideos, Payments, Pricing, SiteSettings, PagePhotos].map(hideApiTab),
 
   secret: process.env.PAYLOAD_SECRET ?? "",
   // The admin login is only accepted from these addresses (protection against cross-site requests)

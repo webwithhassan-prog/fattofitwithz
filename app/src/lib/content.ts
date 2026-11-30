@@ -18,6 +18,7 @@ import { unstable_cache } from "next/cache";
 import { getPayloadClient } from "./payload.server";
 import { CONTENT_CACHE_TAG } from "./cache-tags";
 import { durationLabel, type Rates } from "./pricing";
+import { parseYoutubeId } from "./youtube";
 import type { Media } from "@/payload-types";
 import type {
   BeforeAfter,
@@ -60,8 +61,7 @@ function photo(media: number | Media | null | undefined): { src: string; alt: st
 
 /** "https://youtu.be/dGyVLPcUcs8" or "https://www.youtube.com/watch?v=dGyVLPcUcs8" -> "dGyVLPcUcs8" */
 export function youtubeId(url: string): string {
-  const match = url.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([\w-]{11})/);
-  return match ? match[1] : "";
+  return parseYoutubeId(url) ?? "";
 }
 
 // ---------- homepage global (hero banners, founder messages, goal picker) ----------
@@ -179,6 +179,16 @@ export const getExchangeRates = unstable_cache(
 );
 
 // ---------- homepage ----------
+
+/** "Learn from Zaineb" videos (admin > Website > Homepage videos): YouTube id + title, in the admin's order. */
+export const getHomeVideos = cachedContent("home-videos", async (): Promise<{ id: string; title: string }[]> => {
+  const payload = await getPayloadClient();
+  const { videos } = await payload.findGlobal({ slug: "home-videos", depth: 0 });
+  return (videos ?? []).flatMap((v) => {
+    const id = parseYoutubeId(v.url);
+    return id ? [{ id, title: v.title }] : [];
+  });
+});
 
 export async function getHeroBanners(): Promise<{ autoplayMs: number; banners: HeroBanner[] }> {
   const home = await getHomepageGlobal();

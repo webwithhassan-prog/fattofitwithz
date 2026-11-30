@@ -23,6 +23,8 @@ import * as migration_20261116_184440_ebooks from './20261116_184440_ebooks';
 import * as migration_20261117_100200_program_own_prices from './20261117_100200_program_own_prices';
 import * as migration_20261117_103406_remove_shopify_handle from './20261117_103406_remove_shopify_handle';
 import * as migration_20261118_091124_before_after_weights from './20261118_091124_before_after_weights';
+import * as migration_20261130_202704_daily_logs_and_home_videos from './20261130_202704_daily_logs_and_home_videos';
+import * as migration_20261130_203501_home_videos_page from './20261130_203501_home_videos_page';
 
 export const migrations = [
   {
@@ -148,6 +150,16 @@ export const migrations = [
   {
     up: migration_20261118_091124_before_after_weights.up,
     down: migration_20261118_091124_before_after_weights.down,
-    name: '20261118_091124_before_after_weights'
+    name: '20261118_091124_before_after_weights',
+  },
+  {
+    up: migration_20261130_202704_daily_logs_and_home_videos.up,
+    down: migration_20261130_202704_daily_logs_and_home_videos.down,
+    name: '20261130_202704_daily_logs_and_home_videos',
+  },
+  {
+    up: migration_20261130_203501_home_videos_page.up,
+    down: migration_20261130_203501_home_videos_page.down,
+    name: '20261130_203501_home_videos_page'
   },
 ];

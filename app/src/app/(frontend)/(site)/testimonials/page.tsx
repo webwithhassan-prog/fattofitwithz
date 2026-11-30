@@ -4,6 +4,7 @@
  * here every image is visible in a grid.
  */
 import Image from "next/image";
+import { Stars } from "@/components/ui/Stars";
 import Link from "next/link";
 import { WeightChange } from "@/components/home/WeightChange";
 import { BeforeAfter } from "@/components/home/BeforeAfter";
@@ -66,7 +67,7 @@ export default async function TestimonialsPage() {
                   className="h-auto w-full"
                 />
                 <div className="flex items-center justify-between gap-3 px-4 py-3">
-                  <span className="tracking-[2px] text-gold" aria-label="Rated 5 out of 5">★★★★★</span>
+                  <Stars />
                   {r.startKg && r.endKg ? (
                     <span className="rounded-full bg-brand px-3 py-1 text-sm text-white">
                       {r.startKg} → {r.endKg} kg · −{r.lossKg} kg

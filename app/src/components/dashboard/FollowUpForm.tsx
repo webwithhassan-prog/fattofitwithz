@@ -6,6 +6,7 @@
  * save it as an image and send it on WhatsApp (FormSharePanel).
  */
 import { useState, useTransition } from "react";
+import { FaceGood, FaceGreat, FaceLow, FaceOkay, FaceTired } from "@/components/ui/Icons";
 import { DashCard } from "./DashCard";
 import { MeasurementFields } from "./MeasurementFields";
 import { WaterSleepFields } from "./WaterSleepFields";
@@ -62,8 +63,8 @@ export function FollowUpForm({ whatsappUrl, name }: { whatsappUrl: string; name:
                 {MOODS.map((m) => (
                   <label key={m.id} className="flex cursor-pointer flex-col items-center gap-1 text-xs">
                     <input type="radio" name="fu-mood" value={m.id} checked={data.mood === m.id} onChange={() => set("mood", m.id)} className="peer sr-only" />
-                    <span className="grid h-12 w-12 place-items-center rounded-full border border-line bg-blush text-2xl transition peer-checked:border-brand peer-checked:shadow-[0_0_0_3px_rgba(214,51,159,0.2)] peer-focus-visible:outline-2 peer-focus-visible:outline-brand-dark">
-                      {m.emoji}
+                    <span className="grid h-12 w-12 place-items-center rounded-full border border-line bg-blush text-brand-dark transition peer-checked:border-brand peer-checked:bg-brand peer-checked:text-ink peer-checked:shadow-[0_0_0_3px_rgba(214,51,159,0.2)] peer-focus-visible:outline-2 peer-focus-visible:outline-brand-dark">
+                      <MoodIcon mood={m.icon} />
                     </span>
                     {m.label}
                   </label>
@@ -92,4 +93,12 @@ export function FollowUpForm({ whatsappUrl, name }: { whatsappUrl: string; name:
       )}
     </DashCard>
   );
+}
+
+const MOOD_ICONS = { great: FaceGreat, good: FaceGood, okay: FaceOkay, tired: FaceTired, low: FaceLow };
+
+/** The face icon for a mood in the "How are you feeling?" picker. */
+function MoodIcon({ mood }: { mood: keyof typeof MOOD_ICONS }) {
+  const Icon = MOOD_ICONS[mood];
+  return <Icon className="h-7 w-7" />;
 }

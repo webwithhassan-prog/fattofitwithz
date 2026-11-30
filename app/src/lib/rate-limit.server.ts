@@ -38,6 +38,7 @@ export const LIMITS = {
   saveForm: { name: "save-form", max: 30, windowMinutes: 60 },
   formImage: { name: "form-image", max: 60, windowMinutes: 60 },
   workoutDone: { name: "workout-done", max: 120, windowMinutes: 60 },
+  dailyLog: { name: "daily-log", max: 200, windowMinutes: 60 }, // each tap on the daily check-in saves
 } satisfies Record<string, Limit>;
 
 export type RateLimitResult = { ok: true } | { ok: false; retryAfterSeconds: number; message: string };

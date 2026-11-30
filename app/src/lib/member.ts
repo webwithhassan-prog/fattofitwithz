@@ -60,11 +60,11 @@ export type FollowUpFormData = {
 };
 
 export const MOODS = [
-  { id: "great", label: "Great", emoji: "😄" },
-  { id: "good", label: "Good", emoji: "🙂" },
-  { id: "okay", label: "Okay", emoji: "😐" },
-  { id: "tired", label: "Tired", emoji: "😩" },
-  { id: "low", label: "Low", emoji: "😔" },
+  { id: "great", label: "Great", icon: "great" },
+  { id: "good", label: "Good", icon: "good" },
+  { id: "okay", label: "Okay", icon: "okay" },
+  { id: "tired", label: "Tired", icon: "tired" },
+  { id: "low", label: "Low", icon: "low" },
 ] as const;
 
 export type MemberProgram = {

@@ -84,6 +84,7 @@ export interface Config {
     subscribers: Subscriber;
     users: User;
     memberships: Membership;
+    'daily-logs': DailyLog;
     'member-sessions': MemberSession;
     'password-resets': PasswordReset;
     'site-stats': SiteStat;
@@ -96,6 +97,7 @@ export interface Config {
     members: {
       firstDayForm: 'first-day-forms';
       followUpForms: 'follow-up-forms';
+      dailyLogs: 'daily-logs';
       memberships: 'memberships';
       orders: 'orders';
       sessions: 'member-sessions';
@@ -119,6 +121,7 @@ export interface Config {
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     memberships: MembershipsSelect<false> | MembershipsSelect<true>;
+    'daily-logs': DailyLogsSelect<false> | DailyLogsSelect<true>;
     'member-sessions': MemberSessionsSelect<false> | MemberSessionsSelect<true>;
     'password-resets': PasswordResetsSelect<false> | PasswordResetsSelect<true>;
     'site-stats': SiteStatsSelect<false> | SiteStatsSelect<true>;
@@ -133,6 +136,7 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     homepage: Homepage;
+    'home-videos': HomeVideo;
     payments: Payment;
     pricing: Pricing;
     'site-settings': SiteSetting;
@@ -140,6 +144,7 @@ export interface Config {
   };
   globalsSelect: {
     homepage: HomepageSelect<false> | HomepageSelect<true>;
+    'home-videos': HomeVideosSelect<false> | HomeVideosSelect<true>;
     payments: PaymentsSelect<false> | PaymentsSelect<true>;
     pricing: PricingSelect<false> | PricingSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
@@ -199,6 +204,11 @@ export interface Member {
   };
   followUpForms?: {
     docs?: (number | FollowUpForm)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  dailyLogs?: {
+    docs?: (number | DailyLog)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
@@ -317,6 +327,29 @@ export interface FollowUpForm {
   shoulder?: number | null;
   calf?: number | null;
   notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * What clients log each day on their dashboard: water, sleep and workout.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "daily-logs".
+ */
+export interface DailyLog {
+  id: number;
+  title?: string | null;
+  member: number | Member;
+  /**
+   * Her own day, e.g. 2026-12-01
+   */
+  date: string;
+  /**
+   * 1 glass = 250 ml
+   */
+  waterGlasses?: number | null;
+  sleepQuality?: ('poor' | 'okay' | 'good' | 'great') | null;
+  workoutDone?: ('yes' | 'no') | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -909,6 +942,10 @@ export interface PayloadLockedDocument {
         value: number | Membership;
       } | null)
     | ({
+        relationTo: 'daily-logs';
+        value: number | DailyLog;
+      } | null)
+    | ({
         relationTo: 'member-sessions';
         value: number | MemberSession;
       } | null)
@@ -974,6 +1011,7 @@ export interface MembersSelect<T extends boolean = true> {
   coachNotes?: T;
   firstDayForm?: T;
   followUpForms?: T;
+  dailyLogs?: T;
   workoutsDone?: T;
   memberships?: T;
   orders?: T;
@@ -1343,6 +1381,20 @@ export interface MembershipsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "daily-logs_select".
+ */
+export interface DailyLogsSelect<T extends boolean = true> {
+  title?: T;
+  member?: T;
+  date?: T;
+  waterGlasses?: T;
+  sleepQuality?: T;
+  workoutDone?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "member-sessions_select".
  */
 export interface MemberSessionsSelect<T extends boolean = true> {
@@ -1419,7 +1471,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * The big banners at the top, Zaineb's messages, and the goal picker.
+ * The big banners at the top and the goal picker. Videos: Website > Homepage videos.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "homepage".
@@ -1478,6 +1530,24 @@ export interface Homepage {
     }[];
     id?: string | null;
   }[];
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The "Learn from Zaineb" video slider on the homepage. Paste any YouTube link (for example https://youtu.be/...) and a short title, then Save. Drag a row to change the order.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-videos".
+ */
+export interface HomeVideo {
+  id: number;
+  videos?:
+    | {
+        url: string;
+        title: string;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1716,6 +1786,22 @@ export interface HomepageSelect<T extends boolean = true> {
               why?: T;
               id?: T;
             };
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-videos_select".
+ */
+export interface HomeVideosSelect<T extends boolean = true> {
+  videos?:
+    | T
+    | {
+        url?: T;
+        title?: T;
         id?: T;
       };
   updatedAt?: T;

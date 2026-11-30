@@ -16,6 +16,7 @@ import { getPendingOrderForMember, orderEbooks } from "./orders.server";
 import { formatOrderAmount } from "./pricing";
 import type { Payload, Where } from "payload";
 import type { FirstDayForm, Membership } from "@/payload-types";
+import type { DailyLogEntry } from "./dailyLog";
 
 const DAY = 24 * 60 * 60 * 1000;
 const isoDay = (date: string | Date) => new Date(date).toISOString().slice(0, 10);
@@ -166,4 +167,16 @@ export async function getClientIssues(memberId: number) {
   const payload = await getPayloadClient();
   const { docs } = await payload.find({ collection: "client-issues", where: { member: { equals: memberId } }, sort: "-createdAt", limit: 30, depth: 0 });
   return docs.map((d) => ({ id: d.id, topic: d.topic, message: d.message, status: d.status, reply: d.reply ?? "", createdAt: d.createdAt }));
+}
+
+/** Her daily check-ins of the last `days` days (newest first), for the dashboard home's 7-day strip. */
+export async function getRecentDailyLogs(memberId: number, days = 8): Promise<DailyLogEntry[]> {
+  const payload = await getPayloadClient();
+  const { docs } = await payload.find({ collection: "daily-logs", where: { member: { equals: memberId } }, sort: "-date", limit: days, depth: 0 });
+  return docs.map((d) => ({
+    date: d.date,
+    waterGlasses: d.waterGlasses ?? null,
+    sleepQuality: (d.sleepQuality ?? null) as DailyLogEntry["sleepQuality"],
+    workoutDone: (d.workoutDone ?? null) as DailyLogEntry["workoutDone"],
+  }));
 }

@@ -48,7 +48,7 @@ export async function DietPlans(view: AdminViewServerProps) {
       <section className="ftf-panel">
         <h3>Waiting for a diet plan</h3>
         {waiting.docs.length === 0 ? (
-          <p className="ftf-muted">All done: every client who sent a Wellness Profile has her diet plan. 🎉</p>
+          <p className="ftf-muted">All done: every client who sent a Wellness Profile has her diet plan.</p>
         ) : (
           <ul className="ftf-list">
             {waiting.docs.map((form) => {
