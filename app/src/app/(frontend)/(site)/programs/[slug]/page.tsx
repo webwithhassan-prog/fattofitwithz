@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: PageProps) {
 
 const AFTER_PAYMENT = [
   "You get a welcome email straight away, and your member area opens.",
-  "Fill in your first day form: your goals, routine, food preferences and health.",
+  "Fill in your Wellness Profile: your goals, routine, food preferences and health.",
   "Your coach prepares your personalized diet plan and sends it to you on WhatsApp.",
   "Send a follow-up form when your coach asks. Your plan is adjusted as you progress.",
 ];

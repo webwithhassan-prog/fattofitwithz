@@ -3,10 +3,11 @@
  * Used by the /checkout page (program, optionally with the e-book) and the /ebook page (e-book only).
  *
  * Two ways to pay (paymentMode):
- *   "manual"  (now)   the order is saved as "Waiting for payment" and she sees how to pay:
- *                     bank / JazzCash / Easypaisa in Pakistan, WhatsApp everywhere else (src/lib/orders.server.ts).
- *   "stripe"  (later) Stripe's card payment page. Needs BOTH: "Card payments with Stripe" ticked in
- *                     admin > Website > Payment details, and STRIPE_SECRET_KEY in Netlify.
+ *   "manual"  the order is saved as "Waiting for payment" and she sees how to pay:
+ *             bank / JazzCash / Easypaisa in Pakistan, WhatsApp everywhere else (src/lib/orders.server.ts).
+ *   "stripe"  Stripe's card payment page. Needs BOTH: "Card payments with Stripe" ticked in
+ *             admin > Settings > Payment details, and STRIPE_SECRET_KEY in Hostinger's environment variables.
+ *             While it is on, clients in Pakistan can still choose bank / JazzCash / Easypaisa (payWith in checkout/actions.ts).
  *
  * PRICES ARE CALCULATED HERE from admin > Prices and the visitor's country (src/lib/pricing.ts:
  * her own price list, or the default list converted into her currency). Never trust an amount sent
@@ -124,8 +125,8 @@ export type StripeCheckoutInput = {
   cancelPath: string;
 };
 
-/** Opens Stripe's payment page. Everything the webhook needs later is stored in the session metadata. */
-export async function createCheckoutSession(input: StripeCheckoutInput): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+/** What Stripe's payment page shows and remembers (prices, metadata for the webhook, return pages). */
+export function checkoutSessionParams(input: StripeCheckoutInput): Stripe.Checkout.SessionCreateParams {
   const { basket } = input;
   const currency = basket.market.currency;
   const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = basket.items.map((item) => ({
@@ -138,27 +139,34 @@ export async function createCheckoutSession(input: StripeCheckoutInput): Promise
     },
   }));
 
+  return {
+    mode: "payment",
+    line_items: lineItems,
+    customer_email: input.email,
+    customer_creation: "always",
+    billing_address_collection: "auto",
+    // E-book buyers don't fill in our form when paying by card, so Stripe asks for their WhatsApp number.
+    ...(basket.program ? {} : { phone_number_collection: { enabled: true } }),
+    metadata: {
+      programSlug: basket.program?.slug ?? "",
+      months: String(basket.months),
+      region: basket.market.region.code,
+      country: basket.market.country,
+      ebooks: basket.ebooks.map((e) => e.slug).join(","),
+      memberId: input.memberId ? String(input.memberId) : "",
+    },
+    custom_text: {
+      submit: { message: "By paying you agree to the Fat To Fit With Z Terms of Service and the Refund, Cancellation & Freeze Policy." },
+    },
+    success_url: `${input.origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${input.origin}${input.cancelPath}`,
+  };
+}
+
+/** Opens Stripe's payment page. Everything the webhook needs later is stored in the session metadata. */
+export async function createCheckoutSession(input: StripeCheckoutInput): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
   try {
-    const session = await getStripe().checkout.sessions.create({
-      mode: "payment",
-      line_items: lineItems,
-      customer_email: input.email,
-      customer_creation: "always",
-      billing_address_collection: "auto",
-      metadata: {
-        programSlug: basket.program?.slug ?? "",
-        months: String(basket.months),
-        region: basket.market.region.code,
-        country: basket.market.country,
-        ebooks: basket.ebooks.map((e) => e.slug).join(","),
-        memberId: input.memberId ? String(input.memberId) : "",
-      },
-      custom_text: {
-        submit: { message: "By paying you agree to the Fat To Fit With Z Terms of Service and the Refund, Cancellation & Freeze Policy." },
-      },
-      success_url: `${input.origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${input.origin}${input.cancelPath}`,
-    });
+    const session = await getStripe().checkout.sessions.create(checkoutSessionParams(input));
     if (!session.url) throw new Error("Stripe did not return a checkout URL");
     countEvent("checkout-started"); // "Checkouts started" on the admin dashboard
     return { ok: true, url: session.url };

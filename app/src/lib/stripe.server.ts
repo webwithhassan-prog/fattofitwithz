@@ -1,6 +1,8 @@
 /**
- * Stripe client (server only). Uses TEST keys while the site is in test mode.
- * Get keys at https://dashboard.stripe.com/test/apikeys and put them in .env.local.
+ * Stripe client (server only).
+ *   Developing: TEST keys (sk_test_...) from https://dashboard.stripe.com/test/apikeys in .env.local.
+ *   Live site: the LIVE key (sk_live_...) in Hostinger > Environment variables, together with
+ *   ALLOW_LIVE_PAYMENTS=true (safety switch: a live key is refused without it).
  */
 import "server-only";
 import Stripe from "stripe";

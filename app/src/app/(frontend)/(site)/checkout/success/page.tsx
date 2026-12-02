@@ -74,13 +74,13 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps) {
         {boughtProgram ? (
           <>
             <ol className="mx-auto mt-8 max-w-[520px] space-y-3 text-left text-muted">
-              <li>1. Fill in your first day form: your goals, routine, food and health.</li>
+              <li>1. Fill in your Wellness Profile: your goals, routine, food and health.</li>
               <li>2. Your coach prepares your personalized diet plan and sends it on WhatsApp.</li>
               <li>3. Your recorded workouts are ready in your member area.</li>
             </ol>
             <div className="mt-9 flex flex-wrap justify-center gap-3">
               <Link href="/dashboard/first-day" className="btn">
-                Next: fill in your first day form
+                Next: fill in your Wellness Profile
               </Link>
               <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
                 Message us on WhatsApp

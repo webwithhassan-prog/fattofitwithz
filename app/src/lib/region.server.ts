@@ -10,6 +10,7 @@
  */
 import "server-only";
 import { isCountryCode } from "./countries";
+import { ipFromHeaders } from "./rate-limit.server";
 
 export type CountryResult = { country: string | null; source: "header" | "ip-lookup" | "none" };
 
@@ -34,10 +35,9 @@ export function countryFromHeaders(headers: Headers): string | null {
   return isCountryCode(found) ? found.toUpperCase() : null;
 }
 
-/** The visitor's IP address as passed on by the hosting provider. */
+/** The visitor's IP address, the same un-fakeable way as the rate limits (ipFromHeaders). */
 function clientIp(headers: Headers): string | null {
-  const ip = headers.get("x-nf-client-connection-ip") ?? headers.get("x-real-ip") ?? headers.get("x-forwarded-for")?.split(",")[0];
-  const clean = ip?.trim() ?? "";
+  const clean = ipFromHeaders(headers) === "unknown" ? "" : ipFromHeaders(headers);
   // Local addresses (localhost, home networks) can't be located
   if (!clean || clean === "::1" || clean.startsWith("127.") || clean.startsWith("10.") || clean.startsWith("192.168.")) return null;
   return clean;

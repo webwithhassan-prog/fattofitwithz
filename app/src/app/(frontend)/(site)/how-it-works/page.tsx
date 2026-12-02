@@ -28,8 +28,8 @@ const STEPS = [
   },
   {
     title: "Get your plan",
-    lead: "Fill in your first day form, get your diet plan on WhatsApp.",
-    text: "Tell your coach about your goals, routine, food and health in the first day form. Your personalized diet plan is sent to you on WhatsApp, and your recorded workouts are ready in your member area.",
+    lead: "Fill in your Wellness Profile, get your diet plan on WhatsApp.",
+    text: "Tell your coach about your goals, routine, food and health in your Wellness Profile. Your personalized diet plan is sent to you on WhatsApp, and your recorded workouts are ready in your member area.",
     Icon: Utensils,
   },
   {

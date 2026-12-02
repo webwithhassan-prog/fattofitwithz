@@ -1560,7 +1560,7 @@ export interface HomeVideo {
 export interface Payment {
   id: number;
   /**
-   * Leave unticked until Stripe is set up (it also needs the Stripe keys in Netlify). While off, everyone pays with the options below.
+   * Card payments through Stripe. Only works once the Stripe keys are added in Hostinger (until then ticking it changes nothing). When on: clients outside Pakistan pay by card; clients in Pakistan choose card or the bank / JazzCash / Easypaisa options below.
    */
   cardPayments?: boolean | null;
   bankEnabled?: boolean | null;

@@ -9,10 +9,12 @@
  *                   only that account's owner can log in to it).
  *   buyEbookAction  /ebook     e-book only (no account needed).
  *
- * Then, depending on paymentMode() (src/lib/checkout.server.ts):
- *   manual  the order is saved as "Waiting for payment" and she goes to her order page
+ * Then (payByCard below):
+ *   card    card payments are on (paymentMode() in src/lib/checkout.server.ts): Stripe's secure card page.
+ *           The webhook (api/webhooks/stripe) saves the paid order and starts her program.
+ *   manual  card payments are off, or she is in Pakistan and chose "Bank transfer / JazzCash / Easypaisa":
+ *           the order is saved as "Waiting for payment" and she goes to her order page
  *           (/checkout/pay/FTF-...): bank / JazzCash / Easypaisa in Pakistan, WhatsApp elsewhere.
- *   stripe  she goes to Stripe's secure card payment page.
  */
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -28,8 +30,13 @@ import { withCountryCode } from "@/lib/phone";
 
 export type CheckoutFormState = { error?: string; loginLink?: string; values?: Record<string, string> };
 
-/** The site's address as the visitor sees it (works on localhost, Netlify and the real domain). */
+/**
+ * The site's address for Stripe's "back to the site" links. On the live site it is always the real
+ * address (NEXT_PUBLIC_SITE_URL), never taken from the request, so a forged Host header can't send a
+ * payer to another site. While developing it follows the request (localhost).
+ */
 async function siteOrigin(): Promise<string> {
+  if (process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "");
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
   const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
@@ -44,6 +51,17 @@ const Buyer = z.object({
 });
 
 type Buyer = { memberId?: number; buyerName: string; email: string; phone: string };
+
+/**
+ * Card or not: card when card payments are on, except when a client in Pakistan chose
+ * "Bank transfer / JazzCash / Easypaisa" (form field payWith = "bank"). Decided here on the server:
+ * the bank option is only accepted for Pakistan, and card only when it is switched on.
+ */
+async function payByCard(formData: FormData, country: string): Promise<boolean> {
+  if ((await paymentMode()) !== "stripe") return false;
+  const choseBank = String(formData.get("payWith") ?? "") === "bank";
+  return !(choseBank && country.toUpperCase() === "PK");
+}
 
 /** Saves the order as "Waiting for payment" and returns her order page address. */
 async function placePendingOrder(basket: Basket, buyer: Buyer): Promise<{ ok: true; path: string } | { ok: false; error: string }> {
@@ -114,7 +132,7 @@ export async function checkoutAction(_previous: CheckoutFormState, formData: For
     return { error: "Something went wrong. Please try again in a minute.", values };
   }
 
-  if ((await paymentMode()) === "stripe") {
+  if (await payByCard(formData, priced.basket.market.country)) {
     const result = await createCheckoutSession({
       basket: priced.basket,
       email: member.email,
@@ -146,7 +164,7 @@ export async function buyEbookAction(_previous: CheckoutFormState, formData: For
   if (!ebooks.length) return { error: "Please choose at least one e-book.", values };
   const member = await getCurrentMember(); // optional: logged-in buyers are linked to their account
 
-  if ((await paymentMode()) === "stripe") {
+  if (await payByCard(formData, get("country"))) {
     // Clients who already have a program pay the lower e-book price
     const priced = await priceBasket({ ebooks, country: get("country"), memberPrice: await memberHasProgram(member?.id) });
     if (!priced.ok) return { error: priced.error, values };

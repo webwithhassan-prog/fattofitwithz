@@ -2,8 +2,9 @@
 
 /**
  * Buy box on /ebook: tick the e-books she wants (each at the e-book price), then "Buy". Calls buyEbookAction (src/app/(frontend)/(site)/checkout/actions.ts).
- *   manual (card payments off): asks name, email and WhatsApp, saves the order and shows how to pay.
- *   stripe: opens Stripe's payment page (Stripe asks for the email).
+ *   bank / JazzCash / WhatsApp (card payments off, or a Pakistani client who chose it): asks name, email
+ *     and WhatsApp, saves the order and shows how to pay.
+ *   card (card payments on): opens Stripe's payment page (Stripe asks for email, name and phone).
  */
 import Image from "next/image";
 import { useActionState, useState } from "react";
@@ -13,6 +14,7 @@ import { buyEbookAction, type CheckoutFormState } from "@/app/(frontend)/(site)/
 import { RegionSelect } from "@/components/pricing/RegionSelect";
 import { useRegion } from "@/components/pricing/RegionProvider";
 import { PhoneInput } from "@/components/forms/PhoneInput";
+import { PayWithChoice, type PayWith } from "./PayWithChoice";
 
 const START: CheckoutFormState = {};
 
@@ -30,8 +32,11 @@ export function EbookBuy({ paymentMode, memberPrice = false, ebooks }: Props) {
   const toggle = (slug: string) => setChosen((prev) => (prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]));
   const each = memberPrice ? ebook.withPlan : ebook.alone;
   const total = chosen.length * each;
-  const manual = paymentMode === "manual";
   const inPakistan = market.country === "PK";
+  // Card payments on: Pakistan can choose card or bank / JazzCash / Easypaisa; elsewhere card only.
+  const cardOn = paymentMode === "stripe";
+  const [payWith, setPayWith] = useState<PayWith>("card");
+  const manual = !cardOn || (inPakistan && payWith === "bank");
   const value = (name: string) => state.values?.[name] ?? "";
 
   // Stripe sends her back here with ?cancelled=1 if she closes the payment page.
@@ -75,6 +80,8 @@ export function EbookBuy({ paymentMode, memberPrice = false, ebooks }: Props) {
         </span>
       </p>
       <p className="-mt-2 text-xs text-muted">One-time payment, yours to keep. No subscription, nothing to pay monthly.</p>
+
+      {cardOn && inPakistan ? <PayWithChoice value={payWith} onChange={setPayWith} /> : null}
 
       {manual ? (
         <div className="grid gap-3 sm:grid-cols-2">

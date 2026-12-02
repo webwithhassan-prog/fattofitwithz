@@ -7,6 +7,7 @@
  * (or opens Stripe when card payments are on). She sets a password later, from her welcome email.
  */
 import Image from "next/image";
+import { PayWithChoice, type PayWith } from "./PayWithChoice";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { checkoutAction, type CheckoutFormState } from "@/app/(frontend)/(site)/checkout/actions";
@@ -25,7 +26,7 @@ type Props = {
   startWithEbooks: string[];
   member: { email: string; fullName: string; phone: string } | null;
   cancelled: boolean;
-  /** "manual": bank / JazzCash / Easypaisa (Pakistan) or WhatsApp; "stripe": card payment page */
+  /** "stripe": card payments are on (Pakistan can still choose bank / JazzCash); "manual": bank / JazzCash (Pakistan) or WhatsApp */
   paymentMode: "stripe" | "manual";
   /** Ways to pay in Pakistan with their logos (admin > Website > Payment details) */
   payMethods: PayMethods;
@@ -45,8 +46,11 @@ export function CheckoutForm({ program, months, durationLabel, ebooks, startWith
   const total = programPrice + chosen.length * ebookPrice;
   const price = (amount: number) => (ready ? money(amount) : "…");
   const value = (name: string, fallback = "") => state.values?.[name] ?? fallback;
-  const manual = paymentMode === "manual";
   const inPakistan = market.country === "PK";
+  // Card payments on: Pakistan can choose card or bank / JazzCash / Easypaisa; elsewhere card only.
+  const cardOn = paymentMode === "stripe";
+  const [payWith, setPayWith] = useState<PayWith>("card");
+  const manual = !cardOn || (inPakistan && payWith === "bank");
   const buttonText = !manual ? "Continue to payment" : inPakistan ? "Place order" : "Continue on WhatsApp";
 
   return (
@@ -140,6 +144,8 @@ export function CheckoutForm({ program, months, durationLabel, ebooks, startWith
             ) : null}
           </p>
         ) : null}
+
+        {cardOn && inPakistan ? <PayWithChoice value={payWith} onChange={setPayWith} /> : null}
 
         <button type="submit" className="btn mt-6 w-full" disabled={pending || !ready}>
           {pending ? (manual ? "Saving your order…" : "Opening secure payment…") : `${buttonText}${ready ? ` · ${price(total)}` : ""}`}

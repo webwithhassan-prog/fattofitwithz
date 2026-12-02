@@ -26,7 +26,7 @@ export const Payments: GlobalConfig = {
       type: "checkbox",
       label: "Card payments with Stripe",
       defaultValue: false,
-      admin: { description: "Leave unticked until Stripe is set up (it also needs the Stripe keys in Netlify). While off, everyone pays with the options below." },
+      admin: { description: "Card payments through Stripe. Only works once the Stripe keys are added in Hostinger (until then ticking it changes nothing). When on: clients outside Pakistan pay by card; clients in Pakistan choose card or the bank / JazzCash / Easypaisa options below." },
     },
     {
       type: "collapsible",

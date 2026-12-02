@@ -288,37 +288,41 @@ async function emailPaymentSteps(order: Order): Promise<void> {
 
 type FulfilResult = { status: "created"; memberId: number | null; orderId: number } | { status: "already-done" } | { status: "skipped"; reason: string };
 
-/** A paid Stripe Checkout session -> a "Paid" order (the Orders hook then starts her program and emails her). */
-export async function fulfilCheckout(session: Stripe.Checkout.Session): Promise<FulfilResult> {
+/**
+ * A paid Stripe Checkout session -> a "Paid" order (the Orders hook then starts her program and emails her).
+ * `req` is only passed by tests, to run everything inside one database transaction that is rolled back.
+ */
+export async function fulfilCheckout(session: Stripe.Checkout.Session, req?: PayloadRequest): Promise<FulfilResult> {
   if (session.payment_status !== "paid") return { status: "skipped", reason: `payment_status is "${session.payment_status}"` };
   const email = session.customer_details?.email?.trim().toLowerCase();
   const { programSlug, months: monthsText, region, country, ebooks: ebookSlugs, memberId: memberIdText } = session.metadata ?? {};
   const months = Number(monthsText);
   const slugs = (ebookSlugs ?? "").split(",").filter(Boolean);
-  const ebookIds = (await getAllEbooks()).filter((e) => slugs.includes(e.slug)).map((e) => e.id);
+  const payload = await getPayloadClient();
+  // Straight from the database (not the page cache): a payment must see the e-books as they are now.
+  const ebookIds = slugs.length ? (await payload.find({ collection: "ebooks", where: { slug: { in: slugs } }, limit: 20, depth: 0, req })).docs.map((e) => e.id) : [];
   const boughtEbook = ebookIds.length > 0;
   const isProgramOrder = Boolean(programSlug);
   if (!email) return { status: "skipped", reason: "no email in the session" };
   if (isProgramOrder && !months) return { status: "skipped", reason: "program order without months" };
   if (!isProgramOrder && !boughtEbook) return { status: "skipped", reason: "nothing was bought (no program, no e-book)" };
 
-  const payload = await getPayloadClient();
-  const existingOrder = await payload.find({ collection: "orders", where: { stripeSessionId: { equals: session.id } }, limit: 1, depth: 0 });
+  const existingOrder = await payload.find({ collection: "orders", where: { stripeSessionId: { equals: session.id } }, limit: 1, depth: 0, req });
   if (existingOrder.docs[0]) return { status: "already-done" };
 
   let program = null;
   if (isProgramOrder) {
-    program = (await payload.find({ collection: "programs", where: { slug: { equals: programSlug } }, limit: 1, depth: 0 })).docs[0];
+    program = (await payload.find({ collection: "programs", where: { slug: { equals: programSlug } }, limit: 1, depth: 0, req })).docs[0];
     if (!program) throw new Error(`[orders] Paid session ${session.id} is for unknown program "${programSlug}"`);
   }
 
   // Member: the account made at checkout (memberId), else the one with this email.
   // Program buyers always get an account; e-book buyers only if they already have one.
   let member = null;
-  if (Number(memberIdText)) member = await payload.findByID({ collection: "members", id: Number(memberIdText), depth: 0 }).catch(() => null);
-  member ??= (await payload.find({ collection: "members", where: { email: { equals: email } }, limit: 1, depth: 0 })).docs[0] ?? null;
+  if (Number(memberIdText)) member = await payload.findByID({ collection: "members", id: Number(memberIdText), depth: 0, req }).catch(() => null);
+  member ??= (await payload.find({ collection: "members", where: { email: { equals: email } }, limit: 1, depth: 0, req })).docs[0] ?? null;
   if (!member && isProgramOrder) {
-    member = await payload.create({ collection: "members", data: { email, fullName: session.customer_details?.name ?? "", phone: session.customer_details?.phone ?? "" } });
+    member = await payload.create({ collection: "members", data: { email, fullName: session.customer_details?.name ?? "", phone: session.customer_details?.phone ?? "" }, req });
   }
 
   try {
@@ -342,21 +346,22 @@ export async function fulfilCheckout(session: Stripe.Checkout.Session): Promise<
         stripeSessionId: session.id,
         stripePaymentIntentId: typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id,
       },
+      req,
     });
     return { status: "created", memberId: member?.id ?? null, orderId: order.id };
   } catch (error) {
     // Two deliveries at the same moment: the unique stripeSessionId stopped the second one.
-    const raced = await payload.find({ collection: "orders", where: { stripeSessionId: { equals: session.id } }, limit: 1, depth: 0 });
+    const raced = await payload.find({ collection: "orders", where: { stripeSessionId: { equals: session.id } }, limit: 1, depth: 0, req });
     if (raced.docs[0]) return { status: "already-done" };
     throw error;
   }
 }
 
 /** A payment was refunded in Stripe: mark the order refunded (the Orders hook stops her program). */
-export async function markRefunded(paymentIntentId: string): Promise<{ updated: number }> {
+export async function markRefunded(paymentIntentId: string, req?: PayloadRequest): Promise<{ updated: number }> {
   const payload = await getPayloadClient();
-  const orders = await payload.find({ collection: "orders", where: { stripePaymentIntentId: { equals: paymentIntentId } }, limit: 5, depth: 0 });
-  for (const order of orders.docs) await payload.update({ collection: "orders", id: order.id, data: { status: "refunded" } });
+  const orders = await payload.find({ collection: "orders", where: { stripePaymentIntentId: { equals: paymentIntentId } }, limit: 5, depth: 0, req });
+  for (const order of orders.docs) await payload.update({ collection: "orders", id: order.id, data: { status: "refunded" }, req });
   return { updated: orders.docs.length };
 }
 

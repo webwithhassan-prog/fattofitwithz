@@ -74,9 +74,17 @@ export async function rateLimit(limit: Limit, who: string): Promise<RateLimitRes
   }
 }
 
-/** The visitor's internet address. Netlify's own header first (it can't be faked by the visitor). */
+/**
+ * The visitor's internet address, in a way she can't fake.
+ * Hostinger's server (LiteSpeed) ADDS the real address at the END of X-Forwarded-For; anything before it,
+ * and headers like X-Real-IP or Netlify's x-nf-client-connection-ip, can be sent by the visitor herself,
+ * so they are never trusted (otherwise the rate limits could be dodged by sending a new fake address each time).
+ * TRUSTED_PROXY_HOPS = how many servers of ours add an address (1 on Hostinger; raise it if a CDN is added in front).
+ */
 export function ipFromHeaders(h: Headers): string {
-  return h.get("x-nf-client-connection-ip") || h.get("x-real-ip") || h.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  const hops = Math.max(1, Number(process.env.TRUSTED_PROXY_HOPS) || 1);
+  const chain = (h.get("x-forwarded-for") ?? "").split(",").map((part) => part.trim()).filter(Boolean);
+  return chain[chain.length - hops] ?? chain[0] ?? "unknown";
 }
 
 /** Same, inside server actions (no Request object there). */

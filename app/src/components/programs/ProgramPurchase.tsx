@@ -27,7 +27,9 @@ export function ProgramPurchase({ program, paymentMode, testMode }: Props) {
   const { market } = useRegion();
   const howToPay =
     paymentMode === "stripe"
-      ? "Secure card payment by Stripe."
+      ? market.country === "PK"
+        ? "Pay by card (Stripe), or by bank transfer / JazzCash / Easypaisa."
+        : "Secure card payment by Stripe."
       : market.country === "PK"
         ? "Pay by bank transfer or JazzCash / Easypaisa."
         : "We'll arrange your payment on WhatsApp.";

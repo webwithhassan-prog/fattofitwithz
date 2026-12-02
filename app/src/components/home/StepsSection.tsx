@@ -4,7 +4,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 
 const STEPS = [
   { title: "Choose your plan", text: "Pick the program that fits your goals and region." },
-  { title: "Share your story", text: "Fill in your first day form: goals, routine, food and health." },
+  { title: "Share your story", text: "Fill in your Wellness Profile: goals, routine, food and health." },
   { title: "Follow your plan", text: "Diet plan on WhatsApp, recorded home workouts, follow-up forms." },
   { title: "See results", text: "Plans adjust as you progress, with support all the way." },
 ];
