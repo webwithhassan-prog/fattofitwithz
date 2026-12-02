@@ -6,7 +6,7 @@
  *   rateLimit(LIMITS.forgotPassword, ip) adds 1 to the counter for that action + visitor in the
  *   current time window (e.g. this 15 minutes). Above `max` -> refused until the window ends.
  * Counters are kept in the database table "rate_limits" (migration 20261013_170000_rate_limits),
- * because Netlify runs many copies of the site at once: memory-only counters wouldn't add up.
+ * because the host runs more than one copy of the site at once: memory-only counters wouldn't add up.
  * Visitor ids (IP addresses, member ids) are stored hashed, never in plain text.
  * If the database check itself fails, the action is ALLOWED (a broken limiter must not lock out clients).
  *
@@ -77,7 +77,7 @@ export async function rateLimit(limit: Limit, who: string): Promise<RateLimitRes
 /**
  * The visitor's internet address, in a way she can't fake.
  * Hostinger's server (LiteSpeed) ADDS the real address at the END of X-Forwarded-For; anything before it,
- * and headers like X-Real-IP or Netlify's x-nf-client-connection-ip, can be sent by the visitor herself,
+ * and headers like X-Real-IP or x-nf-client-connection-ip (Netlify's), can be sent by the visitor herself,
  * so they are never trusted (otherwise the rate limits could be dodged by sending a new fake address each time).
  * TRUSTED_PROXY_HOPS = how many servers of ours add an address (1 on Hostinger; raise it if a CDN is added in front).
  */

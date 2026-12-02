@@ -3,7 +3,7 @@
 /**
  * Shrinks big photos in the browser BEFORE the admin panel uploads them.
  *
- * Why: the live site runs on Netlify, which refuses requests bigger than about 6 MB. The admin then
+ * Why: hosting servers refuse very big uploads (it started on Netlify, limit about 6 MB), and the admin then
  * only says "An unknown error occurred". Phone photos are often bigger, so any photo over 1.5 MB or
  * 1800 px is redrawn at max 1800 px (the site never shows them bigger) before Payload sends it.
  *

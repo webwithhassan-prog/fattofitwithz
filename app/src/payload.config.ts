@@ -67,7 +67,7 @@ export default buildConfig({
       graphics: { Logo: "/payload/admin/Logo#Logo", Icon: "/payload/admin/Logo#Icon" },
       // Shortcuts at the top of the menu: Overview, Diet plans to send, Site photos
       beforeNavLinks: ["/payload/admin/NavLinks#NavLinks"],
-      // Big photos are made smaller in the browser before upload (Netlify refuses requests over ~6 MB)
+      // Big photos are made smaller in the browser before upload (keeps uploads fast and under the server's size limit)
       providers: ["/payload/admin/ShrinkUploads#ShrinkUploads"],
       views: {
         // The admin home page: to-do list + sales of the last 30 days
@@ -120,7 +120,6 @@ export default buildConfig({
     (process.env.NEXT_PUBLIC_SITE_URL ?? "https://fattofitwithz.com").replace(/\/$/, ""),
     "https://fattofitwithz.com",
     "https://www.fattofitwithz.com",
-    "https://fattofitwithz.netlify.app",
     "http://localhost:3000",
   ],
   db: postgresAdapter({

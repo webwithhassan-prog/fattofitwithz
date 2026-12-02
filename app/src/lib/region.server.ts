@@ -2,38 +2,17 @@
  * Works out the visitor's COUNTRY from her internet address (server only). Used by GET /api/region.
  * No permission popup: this is the same location the hosting company already knows.
  *
- *   1. hosting provider's location headers
- *        Netlify: x-nf-geo (base64 JSON with country.code), x-country
- *        Vercel:  x-vercel-ip-country      Cloudflare: cf-ipcountry
- *   2. if there is no header: look up her IP address at country.is (free, no key)
- *   3. otherwise null -> the browser guesses from the device's time zone (src/lib/countries.ts)
+ *   1. look up her IP address at country.is (free, no key). The address comes from ipFromHeaders,
+ *      which only trusts what Hostinger's server adds, so it can't be faked.
+ *   2. otherwise null -> the browser guesses from the device's time zone (src/lib/countries.ts)
+ * (Hosting-provider country headers such as Netlify's x-nf-geo or Cloudflare's cf-ipcountry are not used:
+ *  on Hostinger a visitor could send them herself.)
  */
 import "server-only";
 import { isCountryCode } from "./countries";
 import { ipFromHeaders } from "./rate-limit.server";
 
-export type CountryResult = { country: string | null; source: "header" | "ip-lookup" | "none" };
-
-/** Netlify's x-nf-geo header: base64-encoded JSON like {"country":{"code":"PK"}}. */
-function countryFromNetlifyGeo(value: string | null): string | null {
-  if (!value) return null;
-  try {
-    const text = value.trim().startsWith("{") ? value : Buffer.from(value, "base64").toString("utf8");
-    const geo = JSON.parse(text) as { country?: { code?: string } };
-    return geo.country?.code ?? null;
-  } catch {
-    return null;
-  }
-}
-
-export function countryFromHeaders(headers: Headers): string | null {
-  const found =
-    countryFromNetlifyGeo(headers.get("x-nf-geo")) ??
-    headers.get("x-country") ??
-    headers.get("x-vercel-ip-country") ??
-    headers.get("cf-ipcountry");
-  return isCountryCode(found) ? found.toUpperCase() : null;
-}
+export type CountryResult = { country: string | null; source: "ip-lookup" | "none" };
 
 /** The visitor's IP address, the same un-fakeable way as the rate limits (ipFromHeaders). */
 function clientIp(headers: Headers): string | null {
@@ -56,8 +35,6 @@ async function countryFromIp(ip: string): Promise<string | null> {
 }
 
 export async function countryFromRequest(headers: Headers): Promise<CountryResult> {
-  const fromHeader = countryFromHeaders(headers);
-  if (fromHeader) return { country: fromHeader, source: "header" };
   const ip = clientIp(headers);
   const fromIp = ip ? await countryFromIp(ip) : null;
   if (fromIp) return { country: fromIp, source: "ip-lookup" };

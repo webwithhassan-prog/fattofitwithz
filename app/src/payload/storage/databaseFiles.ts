@@ -1,8 +1,8 @@
 /**
  * Photo storage in the DATABASE (table "media_files"), used by the Media collection.
  *
- * Why: the live site runs on Netlify, which cannot keep uploaded files on disk. Saving the
- * photo bytes in Postgres means uploads work the same on localhost and on the live site,
+ * Why: the live site's files are replaced on every deploy (Hostinger, and Netlify before it), so photos
+ * can't be kept on disk. Saving the photo bytes in Postgres means uploads work the same on localhost and on the live site,
  * with no extra service or account. Photo URLs stay /api/media/file/<filename>.
  * Responses are cached for 30 days by the browser and the CDN, so each photo is read from
  * the database only rarely.
