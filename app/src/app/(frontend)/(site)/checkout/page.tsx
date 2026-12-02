@@ -16,7 +16,7 @@ import { paymentMode } from "@/lib/checkout.server";
 
 export const metadata = buildMetadata({ title: "Checkout", path: "/checkout", noIndex: true });
 
-type PageProps = { searchParams: Promise<{ program?: string; months?: string; ebook?: string; ebooks?: string; cancelled?: string }> };
+type PageProps = { searchParams: Promise<{ program?: string; months?: string; ebook?: string; ebooks?: string; cancelled?: string; pay?: string }> };
 
 export default async function CheckoutPage({ searchParams }: PageProps) {
   const query = await searchParams;
@@ -55,6 +55,7 @@ export default async function CheckoutPage({ searchParams }: PageProps) {
             startWithEbooks={query.ebooks ? query.ebooks.split(",") : query.ebook === "1" && ebooks[0] ? [ebooks[0].slug] : []}
             member={member ? { email: member.email, fullName: member.fullName ?? "", phone: member.phone ?? "" } : null}
             cancelled={query.cancelled === "1"}
+            startPayWith={query.pay === "bank" ? "bank" : "card"}
             paymentMode={mode}
             payMethods={{
               bank: { enabled: payments.bank.enabled, bankName: payments.bank.bankName, logo: payments.bank.logo },

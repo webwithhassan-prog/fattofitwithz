@@ -14,7 +14,8 @@ import { buyEbookAction, type CheckoutFormState } from "@/app/(frontend)/(site)/
 import { RegionSelect } from "@/components/pricing/RegionSelect";
 import { useRegion } from "@/components/pricing/RegionProvider";
 import { PhoneInput } from "@/components/forms/PhoneInput";
-import { PayWithChoice, type PayWith } from "./PayWithChoice";
+import { type PayWith } from "./PayWithChoice";
+import { Bank, Lock } from "@/components/ui/Icons";
 
 const START: CheckoutFormState = {};
 
@@ -81,7 +82,7 @@ export function EbookBuy({ paymentMode, memberPrice = false, ebooks }: Props) {
       </p>
       <p className="-mt-2 text-xs text-muted">One-time payment, yours to keep. No subscription, nothing to pay monthly.</p>
 
-      {cardOn && inPakistan ? <PayWithChoice value={payWith} onChange={setPayWith} /> : null}
+      {cardOn ? <input type="hidden" name="payWith" value={payWith} /> : null}
 
       {manual ? (
         <div className="grid gap-3 sm:grid-cols-2">
@@ -105,9 +106,31 @@ export function EbookBuy({ paymentMode, memberPrice = false, ebooks }: Props) {
           {state.error}
         </p>
       ) : null}
-      <button type="submit" className="btn w-full sm:w-max" disabled={pending || !ready || chosen.length === 0}>
-        {pending ? (manual ? "Saving your order…" : "Opening secure payment…") : manual && !inPakistan ? "Continue on WhatsApp" : chosen.length > 1 ? `Buy ${chosen.length} e-books` : "Buy the e-book"}
-      </button>
+      {cardOn && !manual ? (
+        // Card payments on: "Pay by card" goes straight to Stripe; in Pakistan, bank / JazzCash is the second button.
+        <div className="flex flex-col gap-2.5 sm:flex-row">
+          <button type="submit" className="btn" disabled={pending || !ready || chosen.length === 0}>
+            <Lock className="h-4 w-4" />
+            {pending ? "Opening secure payment…" : `Pay by card${ready ? ` · ${money(total)}` : ""}`}
+          </button>
+          {inPakistan ? (
+            <button type="button" className="btn btn-ghost" onClick={() => setPayWith("bank")} disabled={chosen.length === 0}>
+              <Bank className="h-4 w-4" /> Bank transfer / JazzCash / Easypaisa
+            </button>
+          ) : null}
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="submit" className="btn w-full sm:w-max" disabled={pending || !ready || chosen.length === 0}>
+            {pending ? "Saving your order…" : !inPakistan ? "Continue on WhatsApp" : `Place order${ready ? ` · ${money(total)}` : ""}`}
+          </button>
+          {cardOn ? (
+            <button type="button" className="text-sm text-brand-dark underline" onClick={() => setPayWith("card")}>
+              Pay by card instead
+            </button>
+          ) : null}
+        </div>
+      )}
       <p className="text-xs text-muted">
         {!manual
           ? "Secure payment by Stripe. No account needed: the link is emailed to you after payment."

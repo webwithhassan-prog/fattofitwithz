@@ -11,7 +11,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { CheckBullet } from "@/components/ui/CheckBullet";
 import { Sparkle, Target } from "@/components/ui/Icons";
 import { Reveal } from "@/components/ui/Reveal";
-import { getExchangeRates, getFaqs, getPriceTable, getProgram, getPrograms, getRegions } from "@/lib/content";
+import { getEbooks, getExchangeRates, getFaqs, getPriceTable, getProgram, getPrograms, getRegions } from "@/lib/content";
 import { getPrice } from "@/lib/pricing";
 import { breadcrumbSchema, buildMetadata, programSchema } from "@/lib/seo";
 import { isStripeTestMode } from "@/lib/stripe.server";
@@ -47,7 +47,7 @@ export default async function ProgramPage({ params }: PageProps) {
   const program = await getProgram(slug);
   if (!program) notFound();
 
-  const [regions, table, rates, mode] = await Promise.all([getRegions(), getPriceTable(), getExchangeRates(), paymentMode()]);
+  const [regions, table, rates, mode, ebooks] = await Promise.all([getRegions(), getPriceTable(), getExchangeRates(), paymentMode(), getEbooks()]);
   // Prices in the structured data (for Google) use the default region (USD).
   const region = regions.find((r) => r.isDefault) ?? regions[0];
   const offerPrices = program.durations.map((d) => ({ months: d.months, cell: program.ownPrices[region.code]?.[String(d.months)] ?? getPrice(table, region.code, d.months) }));
@@ -137,7 +137,7 @@ export default async function ProgramPage({ params }: PageProps) {
             </div>
 
             <div>
-              <ProgramPurchase program={program} paymentMode={mode} testMode={isStripeTestMode()} />
+              <ProgramPurchase program={program} paymentMode={mode} testMode={isStripeTestMode()} ebooks={ebooks.map(({ slug, title }) => ({ slug, title: title.trim() }))} />
             </div>
           </div>
         </div>

@@ -31,11 +31,13 @@ type Props = {
   /** Ways to pay in Pakistan with their logos (admin > Website > Payment details) */
   payMethods: PayMethods;
   testMode: boolean;
+  /** "bank" when she tapped "Bank transfer / JazzCash / Easypaisa" on the program page */
+  startPayWith?: PayWith;
 };
 
 const START: CheckoutFormState = {};
 
-export function CheckoutForm({ program, months, durationLabel, ebooks, startWithEbooks, member, cancelled, paymentMode, payMethods, testMode }: Props) {
+export function CheckoutForm({ program, months, durationLabel, ebooks, startWithEbooks, member, cancelled, paymentMode, payMethods, testMode, startPayWith = "card" }: Props) {
   const [state, formAction, pending] = useActionState(checkoutAction, START);
   const [chosen, setChosen] = useState<string[]>(startWithEbooks.filter((slug) => ebooks.some((e) => e.slug === slug)));
   const toggle = (slug: string, on: boolean) => setChosen((prev) => (on ? [...new Set([...prev, slug])] : prev.filter((s) => s !== slug)));
@@ -49,7 +51,7 @@ export function CheckoutForm({ program, months, durationLabel, ebooks, startWith
   const inPakistan = market.country === "PK";
   // Card payments on: Pakistan can choose card or bank / JazzCash / Easypaisa; elsewhere card only.
   const cardOn = paymentMode === "stripe";
-  const [payWith, setPayWith] = useState<PayWith>("card");
+  const [payWith, setPayWith] = useState<PayWith>(startPayWith);
   const manual = !cardOn || (inPakistan && payWith === "bank");
   const buttonText = !manual ? "Continue to payment" : inPakistan ? "Place order" : "Continue on WhatsApp";
 

@@ -154,6 +154,38 @@ export async function checkoutAction(_previous: CheckoutFormState, formData: For
   redirect(placed.path);
 }
 
+/**
+ * "Pay by card" on a program page: straight to Stripe's secure page, no extra form on our side.
+ * Stripe asks for her email, name and WhatsApp (unless she's logged in and we have them); after payment the
+ * webhook makes her account, starts her program and emails her a link to create her password.
+ */
+export async function payProgramByCardAction(_previous: CheckoutFormState, formData: FormData): Promise<CheckoutFormState> {
+  const get = (name: string) => String(formData.get(name) ?? "").trim();
+  const programSlug = get("program");
+  const months = Number(get("months"));
+  const ebooks = formData.getAll("ebooks").map(String).filter(Boolean);
+
+  const limited = await rateLimit(LIMITS.checkout, await clientIp());
+  if (!limited.ok) return { error: limited.message };
+  if ((await paymentMode()) !== "stripe") return { error: "Card payments are not available right now. Please choose another way to pay, or message us on WhatsApp." };
+
+  // Price first, on the server (never from the browser)
+  const priced = await priceBasket({ programSlug, months, ebooks, country: get("country") });
+  if (!priced.ok) return { error: priced.error };
+
+  const member = await getCurrentMember(); // logged in: her account and details are used
+  const result = await createCheckoutSession({
+    basket: priced.basket,
+    email: member?.email,
+    memberId: member?.id,
+    collectPhone: !member?.phone,
+    origin: await siteOrigin(),
+    cancelPath: `/programs/${encodeURIComponent(programSlug)}?months=${months}&cancelled=1`,
+  });
+  if (!result.ok) return { error: result.error };
+  redirect(result.url); // outside try/catch: redirect() works by throwing
+}
+
 export async function buyEbookAction(_previous: CheckoutFormState, formData: FormData): Promise<CheckoutFormState> {
   const get = (name: string) => String(formData.get(name) ?? "").trim();
   const values = { fullName: get("fullName"), email: get("email"), phone: get("phone") };

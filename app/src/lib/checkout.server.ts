@@ -123,6 +123,8 @@ export type StripeCheckoutInput = {
   origin: string;
   /** Where Stripe's "back" link goes */
   cancelPath: string;
+  /** Ask for her WhatsApp number on Stripe's page (when we don't have it yet). Default: e-book-only orders. */
+  collectPhone?: boolean;
 };
 
 /** What Stripe's payment page shows and remembers (prices, metadata for the webhook, return pages). */
@@ -145,8 +147,8 @@ export function checkoutSessionParams(input: StripeCheckoutInput): Stripe.Checko
     customer_email: input.email,
     customer_creation: "always",
     billing_address_collection: "auto",
-    // E-book buyers don't fill in our form when paying by card, so Stripe asks for their WhatsApp number.
-    ...(basket.program ? {} : { phone_number_collection: { enabled: true } }),
+    // Card payers who skip our form ("Pay by card" on a program or e-book page): Stripe asks for their WhatsApp number.
+    ...((input.collectPhone ?? !basket.program) ? { phone_number_collection: { enabled: true } } : {}),
     metadata: {
       programSlug: basket.program?.slug ?? "",
       months: String(basket.months),

@@ -55,7 +55,8 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps) {
           ) : (
             <>Thank you for your payment.</>
           )}
-          {session?.email ? ` A confirmation is on its way to ${session.email}.` : ""}
+          {session?.email ? ` A confirmation is on its way to ${session.email}` : ""}
+          {session?.email && boughtProgram ? ", with a link to create your password and open your member area." : session?.email ? "." : ""}
         </p>
 
         {ebooks.map((ebook) => (
